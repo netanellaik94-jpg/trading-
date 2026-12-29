@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "*/5 13-21 * * 1-5"
   workflow_dispatch:
+    inputs:
+      test:
+        description: "Send test Telegram alert"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency: trading-agent
@@ -19,11 +24,12 @@ jobs:
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT: ${{ secrets.TG_CHAT }}
+          TEST: ${{ inputs.test }}
       - run: |
           if [ -f state.json ] || [ -f status.json ]; then
             git config user.name agent
             git config user.email agent@users.noreply.github.com
             [ -f state.json ] && git add state.json
             [ -f status.json ] && git add status.json
-            git diff --cached --quiet || (git commit -m "state" && git push)
+            git diff --cached --quiet || (git commit -m "update state and status" && git push)
           fi
